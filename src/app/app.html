@@ -1,0 +1,170 @@
+<div class="app-container">
+  <!-- Toast Notification -->
+  @if (toast()) {
+    <div class="toast" [ngClass]="'toast--' + toast()!.type">
+      <span class="toast__icon">
+        @if (toast()!.type === 'success') {
+          ✓
+        }
+        @if (toast()!.type === 'error') {
+          ✕
+        }
+        @if (toast()!.type === 'warning') {
+          ⚠
+        }
+      </span>
+      {{ toast()!.message }}
+    </div>
+  }
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header__title">
+      <h1>User Management</h1>
+      <span class="badge">{{ users().length }} users</span>
+    </div>
+    <button class="btn btn--primary" (click)="openAddForm()">+ Add User</button>
+  </header>
+
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <input
+      type="text"
+      class="input"
+      placeholder="Search by name, email or phone..."
+      [(ngModel)]="searchQuery"
+    />
+  </div>
+
+  <!-- Add / Edit Form -->
+  @if (showForm()) {
+    <div class="form-card">
+      <h2 class="form-card__title">
+        {{ editingId() !== null ? 'Edit User' : 'Add New User' }}
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="form-grid">
+          <!-- Name -->
+          <div class="form-group" [class.form-group--error]="isInvalid('name')">
+            <label class="label" for="name">Full Name <span class="required">*</span></label>
+            <input
+              id="name"
+              class="input"
+              type="text"
+              formControlName="name"
+              placeholder="e.g. Rakesh Kumar"
+            />
+            @if (fieldError('name')) {
+              <p class="error-msg">{{ fieldError('name') }}</p>
+            }
+          </div>
+
+          <!-- Email -->
+          <div class="form-group" [class.form-group--error]="isInvalid('email')">
+            <label class="label" for="email">Email Address <span class="required">*</span></label>
+            <input
+              id="email"
+              class="input"
+              type="email"
+              formControlName="email"
+              placeholder="e.g. user@example.com"
+            />
+            @if (fieldError('email')) {
+              <p class="error-msg">{{ fieldError('email') }}</p>
+            }
+          </div>
+
+          <!-- Phone -->
+          <div class="form-group" [class.form-group--error]="isInvalid('phone')">
+            <label class="label" for="phone">Phone Number <span class="required">*</span></label>
+            <input
+              id="phone"
+              class="input"
+              type="text"
+              formControlName="phone"
+              placeholder="10-digit number"
+              maxlength="10"
+            />
+            @if (fieldError('phone')) {
+              <p class="error-msg">{{ fieldError('phone') }}</p>
+            }
+          </div>
+
+          <!-- Age -->
+          <div class="form-group" [class.form-group--error]="isInvalid('age')">
+            <label class="label" for="age">Age <span class="required">*</span></label>
+            <input
+              id="age"
+              class="input"
+              type="number"
+              formControlName="age"
+              placeholder="18 – 100"
+              min="18"
+              max="100"
+            />
+            @if (fieldError('age')) {
+              <p class="error-msg">{{ fieldError('age') }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn--secondary" (click)="cancelForm()">Cancel</button>
+          <button type="submit" class="btn btn--primary">
+            {{ editingId() !== null ? 'Update User' : 'Save User' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Users Table -->
+  <div class="table-wrapper">
+    @if (filteredUsers.length === 0) {
+      <div class="empty-state">
+        <p>No users found. <a (click)="openAddForm()" class="link">Add one?</a></p>
+      </div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Age</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers; track user.id; let i = $index) {
+            <tr class="table__row">
+              <td class="table__cell--index">{{ i + 1 }}</td>
+              <td>
+                <div class="user-name">
+                  <span class="avatar">{{ user.name.charAt(0).toUpperCase() }}</span>
+                  {{ user.name }}
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.phone }}</td>
+              <td>{{ user.age }}</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn btn--edit" (click)="openEditForm(user)" title="Edit">
+                    ✎ Edit
+                  </button>
+                  <button class="btn btn--delete" (click)="delete(user)" title="Delete">
+                    ✕ Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="table-footer">Showing {{ filteredUsers.length }} of {{ users().length }} users</p>
+    }
+  </div>
+</div>
